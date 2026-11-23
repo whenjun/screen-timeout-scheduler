@@ -90,11 +90,22 @@ function saveConfig(next) {
   logEvent('配置已保存');
 }
 
+// electron-builder 的 portable exe 会先解压到 %TEMP% 再运行，此时 process.execPath
+// 指向临时目录里的 exe，程序退出后即被清理 —— 用它注册开机自启必然失效。
+// 必须使用 PORTABLE_EXECUTABLE_FILE，也就是用户实际双击的那个 exe。
+function launcherExePath() {
+  const p = process.env.PORTABLE_EXECUTABLE_FILE;
+  if (p && fs.existsSync(p)) return p;
+  return process.execPath;
+}
+
 function setAutoStart(enabled) {
-  // macOS 登录项由系统管理，Windows 继续沿用原来的隐藏启动参数。
   if (mac) return mac.setAutoStart(enabled);
-  app.setLoginItemSettings({ openAtLogin: enabled, path: process.execPath, args: ['--hidden'] });
-  return app.getLoginItemSettings({ path: process.execPath, args: ['--hidden'] }).openAtLogin;
+  const exe = launcherExePath();
+  app.setLoginItemSettings({ openAtLogin: enabled, path: exe, args: ['--hidden'] });
+  const ok = app.getLoginItemSettings({ path: exe, args: ['--hidden'] }).openAtLogin;
+  logEvent(`开机自启 ${enabled ? '开启' : '关闭'} · 启动路径 ${exe}`);
+  return ok;
 }
 
 function nowMinutes() {
@@ -202,8 +213,12 @@ function scheduleLockNotify(isLocked) {
       logEvent(`通知跳过：状态已变为 locked=${locked}`);
       return;
     }
-    const label = MODE_LABEL[lastMode] || '';
-    const t = currentMinutes === 0 ? '永不熄屏' : `${currentMinutes} 分钟`;
+    // 解锁时 evaluate(true) 可能还没跑完，lastMode 仍是「锁屏」，
+    // 直接算解锁后的目标模式，避免通知写成「已解锁 · 当前：锁屏时段」
+    const shownMode = isLocked ? lastMode : getMode(nowMinutes(), false);
+    const label = MODE_LABEL[shownMode] || '';
+    const shownMinutes = isLocked ? currentMinutes : cfg[`${shownMode}_timeout`];
+    const t = shownMinutes === 0 ? '永不熄屏' : `${shownMinutes} 分钟`;
     const state = isLocked ? '已锁屏' : '已解锁';
     const body = `${state} · 当前：${label} · 熄屏超时 ${t}（${stamp().slice(11)}）`;
     const ok = sendToast(APP_TITLE, body);
