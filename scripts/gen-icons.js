@@ -110,11 +110,12 @@ function renderRgba(size, rgb, ss = 4) {
         }
       }
       const i = (y * size + x) * 4;
-      const alpha = a / 255;
-      out[i] = alpha > 0 ? Math.min(255, Math.round(r / alpha / total)) : 0;
-      out[i + 1] = alpha > 0 ? Math.min(255, Math.round(g / alpha / total)) : 0;
-      out[i + 2] = alpha > 0 ? Math.min(255, Math.round(b / alpha / total)) : 0;
+      // r/g/b 是 sum(color * alpha / 255)，a 是 sum(alpha)，两者都已累加 ss² 个子采样。
+      // 还原非预乘颜色只需 r*255/a；之前多除了一次 total，导致颜色被除以 16 而发黑。
       out[i + 3] = Math.round(a / total);
+      out[i]     = a > 0 ? Math.min(255, Math.round(r * 255 / a)) : 0;
+      out[i + 1] = a > 0 ? Math.min(255, Math.round(g * 255 / a)) : 0;
+      out[i + 2] = a > 0 ? Math.min(255, Math.round(b * 255 / a)) : 0;
     }
   }
   return out;
