@@ -7,7 +7,8 @@ const DEFAULT_CONFIG = {
   work_start: '09:00', work_end: '18:00',
   work_timeout: 30, off_timeout: 3,
   lunch_enabled: true, lunch_start: '12:00', lunch_end: '13:00', lunch_timeout: 30,
-  lock_timeout: 1, notify_on_lock: true, auto_start: false
+  lock_timeout: 1, notify_on_lock: true, auto_start: false,
+  pin_enabled: false
 };
 
 function clampInt(value, low, high) {
@@ -35,7 +36,7 @@ function normalizeConfig(next, current = DEFAULT_CONFIG) {
   for (const key of ['work_start', 'work_end', 'lunch_start', 'lunch_end']) {
     clean[key] = normalizeTime(clean[key], DEFAULT_CONFIG[key]);
   }
-  for (const key of ['lunch_enabled', 'notify_on_lock', 'auto_start']) clean[key] = !!clean[key];
+  for (const key of ['lunch_enabled', 'notify_on_lock', 'auto_start', 'pin_enabled']) clean[key] = !!clean[key];
   return clean;
 }
 

@@ -23,4 +23,13 @@ test('保存配置时限制分钟范围、标准化时间并忽略未知字段',
   assert.equal(saved.off_timeout, 0);
   assert.equal(saved.work_start, '09:05');
   assert.equal(Object.hasOwn(saved, 'unwanted'), false);
+  assert.equal(saved.pin_enabled, false);
+});
+
+test('置顶开关能持久化并按布尔值归一化', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'screen-timeout-test-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'config.json');
+  assert.equal(persistConfig(file, { pin_enabled: 1 }, DEFAULT_CONFIG).pin_enabled, true);
+  assert.equal(persistConfig(file, { pin_enabled: 0 }, DEFAULT_CONFIG).pin_enabled, false);
 });

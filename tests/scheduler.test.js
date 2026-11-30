@@ -14,12 +14,28 @@ test('跨午夜时段按起点包含、终点排除判定', () => {
   assert.equal(inWindow(12 * 60, '22:00', '06:00'), false);
 });
 
-test('午休只在工作与午休窗口交集生效，锁屏始终优先', () => {
-  const config = { ...DEFAULT_CONFIG, work_start: '09:00', work_end: '12:30', lunch_start: '12:00', lunch_end: '13:00' };
+test('午休只在工作与午休窗口交集生效，锁屏始终优先', () => {  const config = { ...DEFAULT_CONFIG, work_start: '09:00', work_end: '12:30', lunch_start: '12:00', lunch_end: '13:00' };
   assert.equal(getMode(config, 12 * 60 + 15, false), 'lunch');
   assert.equal(getMode(config, 12 * 60 + 45, false), 'off');
   assert.equal(getMode(config, 12 * 60 + 15, true), 'lock');
   assert.equal(getMode({ ...config, lunch_enabled: false }, 12 * 60 + 15, false), 'work');
+});
+
+test('置顶开关优先级最高：压过锁屏与所有时段，固定 0 分钟', async () => {
+  const config = { ...DEFAULT_CONFIG, pin_enabled: true };
+  assert.equal(getMode(config, 10 * 60, false), 'pin');
+  assert.equal(getMode(config, 10 * 60, true), 'pin');
+  assert.equal(getMode(config, 12 * 60 + 15, true), 'pin');
+  let appliedMinutes = null;
+  const result = await evaluateMode('lock', config, 10 * 60, true, true, async minutes => {
+    appliedMinutes = minutes;
+    return true;
+  });
+  assert.equal(result.mode, 'pin');
+  assert.equal(result.minutes, 0);
+  assert.equal(appliedMinutes, 0);
+  // 关闭后置顶不再参与，回落到锁屏 / 时段逻辑
+  assert.equal(getMode(DEFAULT_CONFIG, 10 * 60, true), 'lock');
 });
 
 test('系统调用失败会返回失败状态，强制应用仍会重试', async () => {

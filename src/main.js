@@ -21,8 +21,8 @@ const CONFIG_PATH = path.join(CONFIG_DIR, 'config.json');
 const LOG_PATH = path.join(CONFIG_DIR, 'status.log');
 const LEGACY_CONFIG = mac ? null : path.join(process.env.APPDATA || '', 'ScreenTimeoutScheduler', 'config.json');
 
-const MODE_LABEL = { work: '上班时段', lunch: '午休时段', off: '下班时段', lock: '锁屏时段' };
-const MODE_COLOR = { work: '#16a34a', lunch: '#d97706', off: '#6b7280', lock: '#1d4ed8' };
+const MODE_LABEL = { pin: '置顶不熄屏', work: '上班时段', lunch: '午休时段', off: '下班时段', lock: '锁屏时段' };
+const MODE_COLOR = { pin: '#7c3aed', work: '#16a34a', lunch: '#d97706', off: '#6b7280', lock: '#1d4ed8' };
 const SYSTEM_CRITICAL = new Set([
   'system', 'smss.exe', 'csrss.exe', 'wininit.exe', 'services.exe',
   'lsass.exe', 'ntoskrnl.exe', 'winlogon.exe',
@@ -156,6 +156,7 @@ function buildState() {
     modeLabel: MODE_LABEL[lastMode || getMode(nowMinutes(), locked)],
     minutes: currentMinutes,
     minutesFor: {
+      pin: 0,
       lock: cfg.lock_timeout, lunch: cfg.lunch_timeout,
       work: cfg.work_timeout, off: cfg.off_timeout
     },

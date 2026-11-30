@@ -187,6 +187,27 @@ button { cursor: pointer; }
 .step-arrow { color: #a9bde3; font-size: 15px; }
 .hero-hint { font-size: 11.5px; color: var(--text-2); margin-top: 10px; }
 
+/* 置顶：绝对最高优先级，开启后整张 Hero 变紫 */
+.pin-toggle {
+  flex: none; display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: 10px; cursor: pointer;
+  background: rgba(255,255,255,.75); border: 1px solid var(--brand-soft-2);
+  transition: all var(--tr); user-select: none;
+}
+.pin-toggle:hover { border-color: #a78bfa; background: #fff; }
+.pin-toggle-body { display: flex; align-items: center; gap: 7px; }
+.pin-toggle-body .ico { width: 17px; height: 17px; color: var(--text-2); }
+.pin-toggle-text { font-size: 12.5px; font-weight: 500; white-space: nowrap; }
+.pin-toggle .switch { margin-left: 2px; }
+.pin-toggle.on { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+.pin-toggle.on .pin-toggle-text, .pin-toggle.on .ico { color: #fff; }
+.pin-toggle.on .switch-input:checked + .switch { background: #fff; }
+.pin-toggle.on .switch-input:checked + .switch::after { background: #7c3aed; }
+.hero.pinned { background: #f5f3ff; border-color: #ddd6fe; }
+.hero.pinned::before { background: #7c3aed; }
+.hero.pinned .hero-number { color: #7c3aed; }
+.hero.pinned .step[data-mode="pin"].active { background: #7c3aed; border-color: #7c3aed; }
+
 /* ---------- 页面与卡片 ---------- */
 .pages { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 0 28px 8px; min-height: 0; }
 .page { display: none; padding-bottom: 12px; }

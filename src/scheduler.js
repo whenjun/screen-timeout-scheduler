@@ -14,6 +14,8 @@ function inWindow(now, start, end) {
 }
 
 function getMode(config, now, locked) {
+  // 置顶是绝对最高优先级：开启后无论锁屏与否，一律永不熄屏。
+  if (config.pin_enabled) return 'pin';
   if (locked) return 'lock';
   const working = inWindow(now, config.work_start, config.work_end);
   if (working && config.lunch_enabled && inWindow(now, config.lunch_start, config.lunch_end)) {
@@ -24,7 +26,8 @@ function getMode(config, now, locked) {
 
 async function evaluateMode(previousMode, config, now, locked, force, apply) {
   const mode = getMode(config, now, locked);
-  const minutes = config[`${mode}_timeout`];
+  // 置顶固定 0 分钟（永不熄屏），不接受可配置超时。
+  const minutes = mode === 'pin' ? 0 : config[`${mode}_timeout`];
   if (!force && previousMode === mode) return { applied: false, mode, minutes };
   // 应用失败也保留失败状态，界面不能把配置已保存误报成系统已同步。
   let applyOk = false;

@@ -12,6 +12,7 @@ const PAGE_META = {
 };
 
 const MODE_TEXT = {
+  pin: ['置顶不熄屏', '已置顶：无论锁屏或时段，屏幕永不自动熄灭'],
   lock: ['锁屏时段', '锁屏状态覆盖所有时段规则'],
   lunch: ['午休时段', '处于午休窗口内'],
   work: ['上班时段', '按工作时间段配置运行'],
@@ -156,6 +157,14 @@ function render(s) {
 
   document.querySelectorAll('.step').forEach(el =>
     el.classList.toggle('active', el.dataset.mode === mode));
+
+  const pinned = !!s.cfg.pin_enabled;
+  $('pin-enabled').checked = pinned;
+  $('pin-toggle').classList.toggle('on', pinned);
+  document.querySelector('.hero').classList.toggle('pinned', mode === 'pin');
+  $('hero-hint').textContent = pinned
+    ? '置顶已开启 · 永不熄屏，优先级高于锁屏与所有时段'
+    : '置顶开启后永不熄屏，压过锁屏与所有时段';
 
   $('stat-lock').textContent = s.locked ? '已锁屏' : '未锁屏';
   $('stat-lock-detail').textContent = s.locked ? '正在使用锁屏超时' : '桌面会话正常';
@@ -307,6 +316,22 @@ function init() {
   $('btn-close').addEventListener('click', () => api.close());
   $('btn-hide').addEventListener('click', () => api.hide());
   $('btn-save').addEventListener('click', save);
+
+  // 置顶开关即时生效：不进入 dirty 流程，直接保存并应用到系统。
+  $('pin-enabled').addEventListener('change', async e => {
+    const on = e.target.checked;
+    $('pin-toggle').classList.toggle('on', on);
+    try {
+      const next = await api.saveConfig({ ...draft, pin_enabled: on });
+      draft = { ...next.cfg };
+      render(next);
+      toast(on ? '已置顶：屏幕永不自动熄灭' : '已取消置顶，恢复时段策略');
+    } catch (err) {
+      e.target.checked = !on;
+      $('pin-toggle').classList.toggle('on', !on);
+      toast('置顶开关失败：' + err.message);
+    }
+  });
 
   $('quick-reapply').addEventListener('click', async () => {
     const s = await api.reapply();

@@ -17,6 +17,7 @@ const zlib = require('zlib');
 const ROOT = path.join(__dirname, '..');
 const BRAND = [37, 99, 235];
 const COLORS = {
+  pin: [124, 58, 237],
   work: [22, 163, 74],
   lunch: [217, 119, 6],
   off: [107, 114, 128],
@@ -190,7 +191,7 @@ function main() {
     fs.mkdirSync(macDir, { recursive: true });
     fs.writeFileSync(path.join(macDir, 'icon.png'), encodePng(1024, renderRgba(1024, BRAND, 2)));
   }
-  console.log(`[gen-icons] 4 个托盘 PNG + 2 个 ICO (${ico.length} bytes) 已生成`);
+  console.log(`[gen-icons] ${Object.keys(COLORS).length} 个托盘 PNG + 2 个 ICO (${ico.length} bytes) 已生成`);
 }
 
 main();

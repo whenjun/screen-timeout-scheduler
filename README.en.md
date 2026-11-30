@@ -12,11 +12,12 @@ A Windows and macOS desktop utility that automatically adjusts the display-off t
 
 ## Why
 
-The system display-off timeout cannot follow your schedule by itself: you may want a longer delay while working and a shorter one during lunch or after hours. This app switches automatically between **lock / lunch / work / off** states using `powercfg` on Windows and `pmset` on macOS.
+The system display-off timeout cannot follow your schedule by itself: you may want a longer delay while working and a shorter one during lunch or after hours. This app switches automatically between **pinned / lock / lunch / work / off** states using `powercfg` on Windows and `pmset` on macOS.
 
 ## Features
 
-- **Lock screen has the highest priority**: once the session is locked, all time-based rules are ignored
+- **Pin toggle has the highest priority**: one switch in the hero card keeps the display on forever, overriding lock and every schedule, effective instantly
+- **Lock screen comes next**: once the session is locked, all time-based rules are ignored
 - **Four independent timeouts**: lock, lunch, work, and off-hours; `0` means never turn off
 - **Modern UI**: custom title bar, sidebar navigation, status hero card, paged settings, fixed action bar
 - **Live status**: the first screen shows the active mode, a large timeout number, and a highlighted priority chain
@@ -56,20 +57,23 @@ Real-device verification of service approval, lock / unlock, AC / battery change
 | Area | Contents |
 |---|---|
 | Sidebar | Status overview, lock, lunch, work hours, display requests; launch-at-login switch at the bottom |
-| Hero card | Active mode, timeout in minutes, and the `Lock › Lunch › Work › Off` priority chain |
+| Hero card | Active mode, timeout in minutes, the `Pin › Lock › Lunch › Work › Off` priority chain, and the pin toggle |
 | Content | Paged by navigation, 1–2 cards per page; sliders, number inputs, time pickers, switches |
 | Action bar | Hide to tray, Save and apply (with an unsaved-changes indicator) |
 
-The lock state gets its own navigation page with a "highest" badge and sits first in the priority chain — hierarchy is expressed through layout rather than a line of explanatory text.
+The pin toggle is always visible in the hero card and turns the whole card purple when active; the lock state gets its own navigation page. Hierarchy is expressed through layout rather than a line of explanatory text.
 
 ## Priority
 
 | Priority | State | Condition | Setting |
 |---|---|---|---|
-| 1 (highest) | Lock | The desktop session is locked | `lock_timeout` |
-| 2 | Lunch | Enabled **and** inside work hours **and** inside the lunch window | `lunch_timeout` |
-| 3 | Work | Inside work hours | `work_timeout` |
-| 4 | Off | Any other time | `off_timeout` |
+| 1 (highest) | Pinned | The "Never sleep" toggle in the hero card is on | Fixed `0` minutes, never turn off |
+| 2 | Lock | The desktop session is locked | `lock_timeout` |
+| 3 | Lunch | Enabled **and** inside work hours **and** inside the lunch window | `lunch_timeout` |
+| 4 | Work | Inside work hours | `work_timeout` |
+| 5 | Off | Any other time | `off_timeout` |
+
+Pin is absolute: the toggle lives in the hero card and **takes effect immediately** (no "Save and apply" needed). While on, the display never turns off regardless of lock state or time of day; turning it off restores whatever policy would otherwise apply.
 
 Lunch only applies when it falls inside both the work-hours window and the lunch window, so a lunch range accidentally placed outside working hours cannot interfere with the off-hours policy.
 
@@ -77,7 +81,7 @@ Lunch only applies when it falls inside both the work-hours window and the lunch
 
 ### Run the binary
 
-Download `dist/ScreenTimeoutScheduler.exe` from this repository (portable single file for Windows 10/11 x64, no installation needed) and double-click it. It corresponds to tag `v2.0.1`.
+Download `dist/ScreenTimeoutScheduler.exe` from this repository (portable single file for Windows 10/11 x64, no installation needed) and double-click it. It corresponds to tag `v2.0.2`.
 
 ### Run from source
 
@@ -113,6 +117,7 @@ Stored at `%APPDATA%\screen-timeout-scheduler\config.json` on Windows or `~/Libr
 | `lock_timeout` | `1` | Display-off timeout while locked (minutes) |
 | `notify_on_lock` | `true` | Notify on lock / unlock |
 | `auto_start` | `false` | Launch at login |
+| `pin_enabled` | `false` | Pinned / never sleep (highest priority, applies instantly) |
 
 A timeout of `0` means never turn off the display. On first run, a legacy Python config at
 `%APPDATA%\ScreenTimeoutScheduler\config.json` is migrated automatically.
