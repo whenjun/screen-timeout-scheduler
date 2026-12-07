@@ -156,9 +156,9 @@ function buildState() {
     modeLabel: MODE_LABEL[lastMode || getMode(nowMinutes(), locked)],
     minutes: currentMinutes,
     minutesFor: {
-      pin: 0,
-      lock: cfg.lock_timeout, lunch: cfg.lunch_timeout,
-      work: cfg.work_timeout, off: cfg.off_timeout
+      pin: scheduler.minutesFor(cfg, 'pin'),
+      lock: scheduler.minutesFor(cfg, 'lock'), lunch: scheduler.minutesFor(cfg, 'lunch'),
+      work: scheduler.minutesFor(cfg, 'work'), off: scheduler.minutesFor(cfg, 'off')
     },
     applyOk: lastApplyOk,
     locked,
@@ -218,8 +218,11 @@ function scheduleLockNotify(isLocked) {
     // 直接算解锁后的目标模式，避免通知写成「已解锁 · 当前：锁屏时段」
     const shownMode = isLocked ? lastMode : getMode(nowMinutes(), false);
     const label = MODE_LABEL[shownMode] || '';
-    const shownMinutes = isLocked ? currentMinutes : cfg[`${shownMode}_timeout`];
-    const t = shownMinutes === 0 ? '永不熄屏' : `${shownMinutes} 分钟`;
+    // 必须走 scheduler.minutesFor：pin 没有 pin_timeout 字段，直接读会得到 undefined
+    const shownMinutes = isLocked ? currentMinutes : scheduler.minutesFor(cfg, shownMode);
+    const t = !Number.isFinite(shownMinutes)
+      ? '未知'
+      : shownMinutes === 0 ? '永不熄屏' : `${shownMinutes} 分钟`;
     const state = isLocked ? '已锁屏' : '已解锁';
     const body = `${state} · 当前：${label} · 熄屏超时 ${t}（${stamp().slice(11)}）`;
     const ok = sendToast(APP_TITLE, body);

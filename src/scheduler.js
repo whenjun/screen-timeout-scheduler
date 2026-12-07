@@ -24,10 +24,15 @@ function getMode(config, now, locked) {
   return working ? 'work' : 'off';
 }
 
+// 置顶固定 0 分钟（永不熄屏），没有对应的 pin_timeout 字段，
+// 所以所有取超时的地方都必须走这里，不能直接读 config[`${mode}_timeout`]。
+function minutesFor(config, mode) {
+  return mode === 'pin' ? 0 : config[`${mode}_timeout`];
+}
+
 async function evaluateMode(previousMode, config, now, locked, force, apply) {
   const mode = getMode(config, now, locked);
-  // 置顶固定 0 分钟（永不熄屏），不接受可配置超时。
-  const minutes = mode === 'pin' ? 0 : config[`${mode}_timeout`];
+  const minutes = minutesFor(config, mode);
   if (!force && previousMode === mode) return { applied: false, mode, minutes };
   // 应用失败也保留失败状态，界面不能把配置已保存误报成系统已同步。
   let applyOk = false;
@@ -35,4 +40,4 @@ async function evaluateMode(previousMode, config, now, locked, force, apply) {
   return { applied: true, mode, minutes, applyOk, changed: previousMode !== mode };
 }
 
-module.exports = { parseHHMM, inWindow, getMode, evaluateMode };
+module.exports = { parseHHMM, inWindow, getMode, minutesFor, evaluateMode };

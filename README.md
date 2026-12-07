@@ -81,7 +81,7 @@ npm run dist:mac
 
 ### 直接运行
 
-下载仓库中的 `dist/ScreenTimeoutScheduler.exe`（Windows 10/11 x64 便携单文件，无需安装），双击即可。对应版本 tag 为 `v2.0.3`。
+下载仓库中的 `dist/ScreenTimeoutScheduler.exe`（Windows 10/11 x64 便携单文件，无需安装），双击即可。对应版本 tag 为 `v2.0.4`。
 
 ### 从源码运行
 

@@ -81,7 +81,7 @@ Lunch only applies when it falls inside both the work-hours window and the lunch
 
 ### Run the binary
 
-Download `dist/ScreenTimeoutScheduler.exe` from this repository (portable single file for Windows 10/11 x64, no installation needed) and double-click it. It corresponds to tag `v2.0.3`.
+Download `dist/ScreenTimeoutScheduler.exe` from this repository (portable single file for Windows 10/11 x64, no installation needed) and double-click it. It corresponds to tag `v2.0.4`.
 
 ### Run from source
 

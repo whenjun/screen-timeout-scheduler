@@ -1,6 +1,6 @@
 {
   "name": "screen-timeout-scheduler",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "description": "熄屏时间调度器 — 按时段自动调整 Windows 和 macOS 屏幕熄屏超时",
   "main": "src/main.js",
   "author": "whenjun",

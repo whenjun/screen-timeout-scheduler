@@ -5,7 +5,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { DEFAULT_CONFIG } = require('../src/config');
-const { inWindow, getMode, evaluateMode } = require('../src/scheduler');
+const { inWindow, getMode, minutesFor, evaluateMode } = require('../src/scheduler');
 
 test('跨午夜时段按起点包含、终点排除判定', () => {
   assert.equal(inWindow(23 * 60, '22:00', '06:00'), true);
@@ -36,6 +36,19 @@ test('置顶开关优先级最高：压过锁屏与所有时段，固定 0 分�
   assert.equal(appliedMinutes, 0);
   // 关闭后置顶不再参与，回落到锁屏 / 时段逻辑
   assert.equal(getMode(DEFAULT_CONFIG, 10 * 60, true), 'lock');
+});
+
+test('每种模式都能取到数字超时，置顶恒为 0（通知文案不得出现 undefined）', () => {
+  const config = { ...DEFAULT_CONFIG, pin_enabled: true };
+  for (const mode of ['pin', 'lock', 'lunch', 'work', 'off']) {
+    const minutes = minutesFor(config, mode);
+    assert.equal(typeof minutes, 'number', `${mode} 应返回数字`);
+    assert.ok(Number.isFinite(minutes), `${mode} 不应为 undefined/NaN`);
+  }
+  assert.equal(minutesFor(config, 'pin'), 0);
+  assert.equal(minutesFor(config, 'lock'), config.lock_timeout);
+  // 未知模式也不应把 undefined 漏进界面文案
+  assert.equal(Number.isFinite(minutesFor(config, 'unknown')), false);
 });
 
 test('系统调用失败会返回失败状态，强制应用仍会重试', async () => {
